@@ -51,6 +51,12 @@ final class AioseoSettingsTest extends TestCase {
 						'separator'       => '|',
 						'metaDescription' => 'Гайды и колоды Hearthstone.',
 					),
+					'advanced' => array(
+						'globalRobotsMeta' => array(
+							'default'          => true,
+							'noindexPaginated' => true,
+						),
+					),
 					'archives' => array(
 						'author' => $closed,
 						'date'   => $closed,
@@ -85,6 +91,7 @@ final class AioseoSettingsTest extends TestCase {
 		self::assertSame( array( 'title' => '%title%' ), $patch['post_types']['post'], 'Заголовок записи без названия сайта — как было в AIOSEO.' );
 		self::assertArrayNotHasKey( 'hs_deck', $patch['post_types'], 'У колод свои заголовки с датой и режимом.' );
 		self::assertSame( '|', $patch['general']['separator'] );
+		self::assertFalse( $patch['general']['index_paged_archives'], 'noindexPaginated из AIOSEO закрывает страницы пагинации.' );
 		self::assertSame( array( 'home', 'author', 'date', 'search' ), array_keys( $patch['special'] ) );
 		self::assertSame( 'Гайды и колоды Hearthstone.', $patch['special']['home']['description'] );
 	}
@@ -101,6 +108,7 @@ final class AioseoSettingsTest extends TestCase {
 		self::assertFalse( $merged['taxonomies']['post_tag']['noindex'], 'Решение, принятое в IndexPilot, важнее.' );
 		self::assertTrue( $merged['special']['author']['noindex'] );
 		self::assertFalse( $merged['general']['hub_auto'] );
+		self::assertFalse( $merged['general']['index_paged_archives'] );
 		self::assertSame( '|', $merged['general']['separator'] );
 		self::assertSame( '%term% | %sitename%', $merged['taxonomies']['category']['title'] );
 		self::assertSame( array(), AioseoSettings::patch( array(), array() ) );

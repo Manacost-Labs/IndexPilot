@@ -77,6 +77,27 @@ final class SchemaTest extends TestCase {
 		self::assertLessThan( 15, count( $crumbs ) );
 	}
 
+	public function test_static_front_page_does_not_duplicate_home_crumb(): void {
+		$trail  = new Trail(
+			new ArrayBreadcrumbData(
+				array(
+					168224 => array( 'name' => 'Hearthstone', 'url' => 'https://site.test/', 'type' => 'page', 'parent' => 0 ),
+				)
+			)
+		);
+		$crumbs = $trail->for_context( new Context( Context::POST, 168224, 'page' ) );
+
+		self::assertSame( array( 'Главная' ), self::names( $crumbs ) );
+
+		$page                = $this->article_page();
+		$page['page']['url'] = 'https://site.test/';
+		$page['article']     = null;
+		$page['breadcrumbs'] = $crumbs;
+
+		$graph = ( new GraphBuilder() )->build( $page );
+		self::assertNull( $graph->first( 'BreadcrumbList' ), 'На статической главной странице самоссылающийся BreadcrumbList не выводится.' );
+	}
+
 	/**
 	 * @return array<string, mixed>
 	 */

@@ -79,15 +79,33 @@ final class MetaResolver {
 		$og_description = $this->custom( $context, MetaKeys::OG_DESCRIPTION, 'og_description' );
 		$og_image_id    = (int) $this->data->meta( $context, MetaKeys::OG_IMAGE_ID );
 
+		$filtered_title       = (string) $this->filter( 'indexpilot_title', $title, $context );
+		$filtered_description = (string) $this->filter( 'indexpilot_description', $description, $context );
+		$filtered_canonical   = (string) $this->filter( 'indexpilot_canonical', $canonical, $context );
+		$filtered_robots      = array_values( (array) $this->filter( 'indexpilot_robots', $robots, $context ) );
+
+		if ( '' !== $og_title ) {
+			$resolved_og_title = $this->renderer->render( $og_title, $context );
+		} elseif ( 'custom' === $title_source || $filtered_title !== $title || Context::HOME === $context->type ) {
+			// Ручной SEO-заголовок, заголовок главной и заголовки виртуальных маршрутов должны совпадать с Open Graph.
+			$resolved_og_title = $filtered_title;
+		} else {
+			$resolved_og_title = $this->renderer->render( '%title%', $context );
+		}
+
+		$resolved_og_description = '' !== $og_description
+			? $this->renderer->render( $og_description, $context )
+			: $filtered_description;
+
 		return new ResolvedMeta(
-			(string) $this->filter( 'indexpilot_title', $title, $context ),
+			$filtered_title,
 			$title_source,
-			(string) $this->filter( 'indexpilot_description', $description, $context ),
+			$filtered_description,
 			$description_source,
-			(string) $this->filter( 'indexpilot_canonical', $canonical, $context ),
-			array_values( (array) $this->filter( 'indexpilot_robots', $robots, $context ) ),
-			'' !== $og_title ? $this->renderer->render( $og_title, $context ) : $this->renderer->render( '%title%', $context ),
-			'' !== $og_description ? $this->renderer->render( $og_description, $context ) : $description,
+			$filtered_canonical,
+			$filtered_robots,
+			(string) $this->filter( 'indexpilot_og_title', $resolved_og_title, $context ),
+			(string) $this->filter( 'indexpilot_og_description', $resolved_og_description, $context ),
 			$og_image_id > 0 ? $og_image_id : $this->data->image_id( $context ),
 			Context::POST === $context->type && 'page' !== $context->subtype ? 'article' : 'website',
 			$this->keywords( $context )
@@ -118,7 +136,7 @@ final class MetaResolver {
 	 * @param Context $context Контекст страницы.
 	 */
 	public function own_url( Context $context ): string {
-		return $this->data->paged_url( $context );
+		return (string) $this->filter( 'indexpilot_own_url', $this->data->paged_url( $context ), $context );
 	}
 
 	/**

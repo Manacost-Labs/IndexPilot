@@ -1,5 +1,11 @@
 # Изменения IndexPilot
 
+## 1.0.0-rc15 — 14.12.2026
+
+- Open Graph и Twitter Cards наследуют итоговый отфильтрованный SEO-заголовок и описание (включая главную страницу и виртуальные маршруты); добавлены фильтры `indexpilot_og_title`, `indexpilot_og_description`, `indexpilot_own_url` и `indexpilot_breadcrumbs`.
+- Устранён дублирующийся шаг `BreadcrumbList` с одинаковым URL на статической главной странице.
+- Импорт настроек AIOSEO переносит `searchAppearance.advanced.globalRobotsMeta.noindexPaginated` в `general.index_paged_archives = false`.
+
 ## 1.0.0-rc14 — 17.11.2026
 
 - При открытии записи и редактировании поля canonical плагин предупреждает о некорректном адресе. Пустое поле по-прежнему включает автоматический canonical.

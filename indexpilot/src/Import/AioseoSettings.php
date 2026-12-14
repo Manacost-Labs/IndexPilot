@@ -42,6 +42,11 @@ final class AioseoSettings {
 			$patch['general']['separator'] = $separator;
 		}
 
+		// Запрет индексации страниц пагинации (/page/2/ и далее) из глобальных настроек AIOSEO.
+		if ( ! empty( $options['searchAppearance']['advanced']['globalRobotsMeta']['noindexPaginated'] ) ) {
+			$patch['general']['index_paged_archives'] = false;
+		}
+
 		// Описание главной страницы.
 		$home = trim( (string) ( $options['searchAppearance']['global']['metaDescription'] ?? '' ) );
 
