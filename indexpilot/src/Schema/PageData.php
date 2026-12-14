@@ -95,7 +95,7 @@ final class PageData {
 				'modified'    => $post instanceof \WP_Post ? PostDates::modified( 'c', false, $post ) : '',
 				'image'       => $image,
 			),
-			'breadcrumbs'  => $this->trail->for_context( $context ),
+			'breadcrumbs'  => (array) apply_filters( 'indexpilot_breadcrumbs', $this->trail->for_context( $context ), $context ),
 			'article'      => $post instanceof \WP_Post && ! $foreign ? $this->article( $post ) : null,
 			// Версии обложки 1:1, 4:3 и 16:9 с вкладки «Картинка в поиске»: ключ пропорции => url, width, height.
 			'images'       => $post instanceof \WP_Post && ! $foreign ? array_filter( array_map( array( $this, 'image' ), SearchImages::ids( (int) $post->ID ) ) ) : array(),

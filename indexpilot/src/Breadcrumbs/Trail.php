@@ -62,13 +62,22 @@ final class Trail {
 				$crumbs[] = $this->data->current( $context );
 		}
 
-		$trail = array();
+		$trail    = array();
+		$last_url = '';
 		foreach ( $crumbs as $crumb ) {
 			if ( '' !== trim( (string) ( $crumb['name'] ?? '' ) ) ) {
+				$url        = (string) ( $crumb['url'] ?? '' );
+				$normalized = '' !== $url ? rtrim( $url, '/' ) : '';
+				if ( '' !== $normalized && $normalized === $last_url ) {
+					continue;
+				}
 				$trail[] = array(
 					'name' => (string) $crumb['name'],
-					'url'  => (string) ( $crumb['url'] ?? '' ),
+					'url'  => $url,
 				);
+				if ( '' !== $normalized ) {
+					$last_url = $normalized;
+				}
 			}
 		}
 

@@ -196,10 +196,30 @@ final class MetaResolverTest extends TestCase {
 		$registry->register( 'sitename', static fn(): string => 'Manacost' );
 		$registry->register( 'page', static fn(): string => '' );
 
-		$filter   = static fn( string $hook, mixed $value ): mixed => 'indexpilot_title' === $hook ? $value . '!' : $value;
+		$filter   = static function ( string $hook, mixed $value ): mixed {
+			return match ( $hook ) {
+				'indexpilot_title'       => $value . '!',
+				'indexpilot_description' => 'Отфильтрованное описание.',
+				'indexpilot_own_url'     => 'https://example.test/virtual/mag/',
+				default                  => $value,
+			};
+		};
 		$resolver = new MetaResolver( new Settings(), new Renderer( $registry, '—' ), new ArrayDataSource(), 'страница %d', $filter );
+		$meta     = $resolver->resolve( $this->post() );
 
-		self::assertSame( 'Колода мага — Manacost!', $resolver->resolve( $this->post() )->title );
+		self::assertSame( 'Колода мага — Manacost!', $meta->title );
+		self::assertSame( 'Колода мага — Manacost!', $meta->og_title, 'Изменённый фильтром заголовок попадает в Open Graph.' );
+		self::assertSame( 'Отфильтрованное описание.', $meta->description );
+		self::assertSame( 'Отфильтрованное описание.', $meta->og_description, 'Изменённое фильтром описание попадает в Open Graph.' );
+		self::assertSame( 'https://example.test/virtual/mag/', $resolver->own_url( $this->post() ) );
+	}
+
+	public function test_custom_seo_title_propagates_to_open_graph_when_og_title_is_empty(): void {
+		$data = new ArrayDataSource( array( MetaKeys::TITLE => 'Манакост — гайды и колоды Hearthstone' ) );
+		$meta = $this->resolver( $data, array(), 'Hearthstone' )->resolve( new Context( Context::POST, 168224, 'page' ) );
+
+		self::assertSame( 'Манакост — гайды и колоды Hearthstone', $meta->title );
+		self::assertSame( 'Манакост — гайды и колоды Hearthstone', $meta->og_title );
 	}
 
 	public function test_indexing_agrees_with_full_resolution(): void {
