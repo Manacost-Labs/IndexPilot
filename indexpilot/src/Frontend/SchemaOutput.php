@@ -60,8 +60,14 @@ final class SchemaOutput {
 			return;
 		}
 
+		$json = $graph->to_json();
+		// Убираем только второй JSON-LD Newspaper, сохраняя видимую навигацию темы.
+		if ( '' !== $json && in_array( 'BreadcrumbList', array_column( $graph->nodes(), '@type' ), true ) ) {
+			remove_action( 'wp_head', array( 'td_page_generator', 'get_breadcrumbs_json_ld' ), 45 );
+		}
+
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON собран с JSON_HEX_TAG: угловые скобки закодированы и закрыть тег script не могут.
-		echo self::script( $graph->to_json() );
+		echo self::script( $json );
 	}
 
 	/**
