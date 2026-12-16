@@ -14,6 +14,22 @@ use PHPUnit\Framework\TestCase;
 
 final class SchemaTest extends TestCase {
 
+	public function test_virtual_page_preserves_references(): void {
+		$graph = new Graph();
+		$home  = 'https://site.test/';
+		$old   = $home . '#webpage';
+		$new   = $home . 'meta/#webpage';
+		$graph->add( array( '@id' => $old, '@type' => array( 'WebPage', 'CollectionPage' ), 'url' => $home . 'meta/' ) );
+		$graph->add( array( '@id' => $home . '#website', '@type' => 'WebSite', 'subjectOf' => array( '@id' => $old ), 'name' => $old ) );
+		$graph->align_page_id( $home );
+		$graph->align_page_id( $home );
+		self::assertNull( $graph->node( $old ) );
+		self::assertSame( $new, $graph->node( $new )['@id'] );
+		self::assertSame( $old, $graph->first( 'WebSite' )['name'] );
+		self::assertSame( $new, $graph->first( 'WebSite' )['subjectOf']['@id'] );
+		self::assertSame( array(), $graph->dangling() );
+	}
+
 	private function trail(): Trail {
 		return new Trail(
 			new ArrayBreadcrumbData(

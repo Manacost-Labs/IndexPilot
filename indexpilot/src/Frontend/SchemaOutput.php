@@ -54,6 +54,7 @@ final class SchemaOutput {
 		 * @param Context                  $context Контекст страницы.
 		 */
 		do_action( 'indexpilot_schema_graph', $graph, $context );
+		$graph->align_page_id( home_url( '/' ) );
 
 		// Ссылка на узел, которого нет в графе, — ошибка разметки: такой блок лучше не выводить вовсе.
 		if ( array() === $graph->nodes() || array() !== $graph->dangling() ) {

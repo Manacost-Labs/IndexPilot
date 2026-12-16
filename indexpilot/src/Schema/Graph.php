@@ -35,6 +35,34 @@ final class Graph {
 	}
 
 	/**
+	 * Virtual routes may replace the homepage URL in the graph hook.
+	 * Move that page and its references together, leaving shared site IDs intact.
+	 *
+	 * @param string $home Homepage URL.
+	 */
+	public function align_page_id( string $home ): void {
+		$old = IdFactory::part( $home, 'webpage' );
+		$url = $this->nodes[ $old ]['url'] ?? '';
+		if ( ! is_string( $url ) || $url === $home || ! str_starts_with( $url, rtrim( $home, '/' ) . '/' ) || str_contains( $url, '#' ) ) {
+			return;
+		}
+		$new = IdFactory::part( $url, 'webpage' );
+		if ( isset( $this->nodes[ $new ] ) ) {
+			return;
+		}
+		$this->nodes[ $new ] = $this->nodes[ $old ];
+		unset( $this->nodes[ $old ] );
+		array_walk_recursive(
+			$this->nodes,
+			static function ( &$value, $key ) use ( $old, $new ): void {
+				if ( '@id' === $key && $old === $value ) {
+					$value = $new;
+				}
+			}
+		);
+	}
+
+	/**
 	 * Все узлы графа.
 	 *
 	 * @return list<array<string, mixed>>
