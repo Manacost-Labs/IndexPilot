@@ -120,7 +120,8 @@ final class FakeGoogle implements IndexPilot\SearchData\Http {
 	}
 }
 
-openssl_pkey_export( openssl_pkey_new( array( 'private_key_bits' => 2048 ) ), $private );
+$config = array( 'config' => __DIR__ . '/openssl.cnf' );
+openssl_pkey_export( openssl_pkey_new( $config + array( 'private_key_bits' => 2048 ) ), $private, null, $config );
 $options['indexpilot_search_data'] = array(
 	'google_key' => json_encode( array( 'type' => 'service_account', 'client_email' => 'local@example.test', 'private_key' => $private ) ),
 );
