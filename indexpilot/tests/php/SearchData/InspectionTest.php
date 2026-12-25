@@ -23,6 +23,7 @@ final class InspectionTest extends TestCase {
 		$sent = json_decode( $http->calls[1][2], true );
 		self::assertSame( 'https://example.org/staraya-novost/', $sent['inspectionUrl'] );
 		self::assertSame( 'https://example.org/', $sent['siteUrl'] );
+		self::assertSame( 'en-US', $sent['languageCode'] );
 
 		$ok = Inspection::interpret( $client->inspect( 'https://example.org/', 'https://example.org/gajd/' ) );
 		self::assertTrue( $ok['indexed'] );
@@ -52,5 +53,19 @@ final class InspectionTest extends TestCase {
 
 		self::assertSame( array( 'https://e.org/hub/', 'https://e.org/new-b/', 'https://e.org/new-a/' ), Inspection::pick( $candidates, $checked, $now, 3 ) );
 		self::assertSame( array( 'https://e.org/hub/', 'https://e.org/new-b/', 'https://e.org/new-a/', 'https://e.org/bad/' ), Inspection::pick( $candidates, $checked, $now, 10 ) );
+	}
+
+	public function test_page_without_an_answer_waits_a_day_and_goes_last(): void {
+		$now        = 100 * 86400;
+		$candidates = array_fill_keys( array( 'https://e.org/silent/', 'https://e.org/bad/', 'https://e.org/new/' ), 1 );
+		$checked    = array(
+			'https://e.org/silent/' => array( 'tried' => $now - 3600 ),
+			'https://e.org/bad/'    => array( 'checked' => $now - 2 * 86400, 'indexed' => false ),
+		);
+
+		self::assertSame( array( 'https://e.org/new/', 'https://e.org/bad/' ), Inspection::pick( $candidates, $checked, $now, 10 ) );
+
+		$checked['https://e.org/silent/']['tried'] = $now - 86400;
+		self::assertSame( array( 'https://e.org/new/', 'https://e.org/bad/', 'https://e.org/silent/' ), Inspection::pick( $candidates, $checked, $now, 10 ) );
 	}
 }

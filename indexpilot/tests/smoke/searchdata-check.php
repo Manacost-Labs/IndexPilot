@@ -125,6 +125,8 @@ $guide = $make( 'gajd-zhreca', 'Гайд на жреца' );
 $deck  = $make( 'koloda-zhreca', 'Колода жреца' );
 $old   = $make( 'staraya-novost', 'Старая новость о турнире', gmdate( 'Y-m-d H:i:s', time() - 200 * DAY_IN_SECONDS ) );
 update_post_meta( $old, MetaKeys::CORNERSTONE, '1' );
+$closed = $make( 'zakrytaya-stranica', 'Закрытая страница' );
+update_post_meta( $closed, MetaKeys::NOINDEX, '1' );
 // Повторный запуск на том же сайте начинает с чистого листа.
 delete_post_meta( $old, \IndexPilot\SearchData\WpSite::KEEP_META );
 delete_option( Module::INSPECTIONS );
@@ -192,6 +194,7 @@ $render = static function ( object $page ): string {
 	return (string) ob_get_clean();
 };
 
+$candidates   = $module->inspection_candidates();
 $inspected    = $module->inspect_batch( 10 );
 $inspections  = $module->inspections();
 $report_html  = $render( new QueriesReport( $module ) );
@@ -283,6 +286,7 @@ $out = array(
 	'report_without_page'        => 1 === preg_match( '#data-indexpilot-row="topic"><td>муллиган жреца</td>#u', $report_html ),
 	'inspection_checked'         => $inspected['checked'] >= 1 && '' === $inspected['error'],
 	'inspection_reason'          => str_contains( (string) ( $inspections[ (string) get_permalink( $old ) ]['reason'] ?? '' ), 'просканировал, но не добавил' ),
+	'inspection_open_only'       => isset( $candidates[ (string) get_permalink( $guide ) ] ) && ! isset( $candidates[ (string) get_permalink( $closed ) ] ),
 	'report_not_indexed'         => str_contains( $report_html, 'data-indexpilot-row="not-indexed"' ),
 	'topics_mulligan_gap'        => str_contains( $topics_html, 'data-indexpilot-gap="mulligan"' ),
 	'stale_listed'               => str_contains( $stale_before, 'data-indexpilot-stale-button="keep"' ) && str_contains( $stale_before, 'Старая новость о турнире' ),
