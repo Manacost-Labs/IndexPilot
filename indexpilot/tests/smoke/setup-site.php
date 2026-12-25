@@ -10,7 +10,9 @@ use IndexPilot\Meta\MetaKeys;
 // Тема по умолчанию меняется вместе с WordPress: Ipsum из WordPress 7.2 описание не выводит.
 $theme = 'twentytwentyfive';
 if ( ! wp_get_theme( $theme )->exists() ) {
-	throw new RuntimeException( "Нет темы $theme: выберите для тестового сайта другую тему, которая выводит описание рубрики." );
+	// Исключение WordPress спрятал бы за своей страницей ошибки, а этот текст виден в журнале Playground.
+	echo "Нет темы $theme: выберите для тестового сайта другую тему, которая выводит описание рубрики.\n";
+	exit( 1 );
 }
 switch_theme( $theme );
 
