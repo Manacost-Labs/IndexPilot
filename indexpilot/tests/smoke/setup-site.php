@@ -6,6 +6,14 @@
 
 use IndexPilot\Meta\MetaKeys;
 
+// Вступление рубрики и блок класса выводятся на месте описания термина, поэтому нужна тема, которая его показывает.
+// Тема по умолчанию меняется вместе с WordPress: Ipsum из WordPress 7.2 описание не выводит.
+$theme = 'twentytwentyfive';
+if ( ! wp_get_theme( $theme )->exists() ) {
+	throw new RuntimeException( "Нет темы $theme: выберите для тестового сайта другую тему, которая выводит описание рубрики." );
+}
+switch_theme( $theme );
+
 update_option( 'blogname', 'Manacost' );
 update_option( 'blogdescription', 'Всё о Hearthstone' );
 global $wp_rewrite;
